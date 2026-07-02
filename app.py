@@ -1,16 +1,7 @@
 import streamlit as st
 import pandas as pd
-import numpy as np
 import os
 import sqlite3
-import joblib
-
-# Import prediction functions
-try:
-    from inference.predict_freight import predict_freight_cost
-    from inference.predict_invoice_flag import predict_invoice_flag
-except ImportError:
-    st.error("Error: Could not import prediction modules. Please make sure the 'inference' package is in your PYTHONPATH.")
 
 # Set page configuration
 st.set_page_config(
@@ -20,9 +11,31 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+try:
+    from inference.predict_freight import predict_freight_cost, load_model as load_freight_model
+    from inference.predict_invoice_flag import predict_invoice_flag, load_file
+except ImportError as e:
+    st.error(f"Error: Could not import prediction modules. {e}")
+
 # DB path configuration
-# Use absolute path relative to the script directory to avoid file-not-found errors
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Model paths for invoice flagging
+MODEL_PATHS = [
+    os.path.join(BASE_DIR, "invoice_flagging", "model", "predict_flag_invoice.pkl"),
+    os.path.join(BASE_DIR, "invoice_flagging/model/predict_flag_invoice.pkl"),
+    "invoice_flagging/model/predict_flag_invoice.pkl",
+    "model/predict_flag_invoice.pkl",
+    "models/predict_flag_invoice.pkl"
+]
+
+SCALER_PATHS = [
+    os.path.join(BASE_DIR, "invoice_flagging", "model", "scaler.pkl"),
+    os.path.join(BASE_DIR, "invoice_flagging/model/scaler.pkl"),
+    "invoice_flagging/model/scaler.pkl",
+    "model/scaler.pkl",
+    "models/scaler.pkl"
+]
 DB_PATH = os.path.join(BASE_DIR, "data", "inventory.db")
 SAMPLE_DB_PATH = os.path.join(BASE_DIR, "data", "sample_inventory.db")
 
@@ -209,7 +222,6 @@ if app_mode == "Single Invoice Predictor":
             try:
                 # 1. Freight Prediction
                 freight_sample = {
-                    "Quantity": [invoice_quantity],
                     "Dollars": [invoice_dollars]
                 }
                 predicted_freight_df = predict_freight_cost(freight_sample)
@@ -302,7 +314,6 @@ elif app_mode == "Database Audit Center":
                 try:
                     # 1. Freight predictions
                     freight_inputs = {
-                        "Quantity": db_df["invoice_quantity"],
                         "Dollars": db_df["invoice_dollars"]
                     }
                     freight_preds = predict_freight_cost(freight_inputs)
@@ -377,7 +388,6 @@ elif app_mode == "Batch Process (CSV Upload)":
                     with st.spinner("Processing large dataset..."):
                         # Prepare Freight Prediction Inputs
                         freight_input = {
-                            "Quantity": df["invoice_quantity"],
                             "Dollars": df["invoice_dollars"]
                         }
                         freight_preds = predict_freight_cost(freight_input)
@@ -456,7 +466,7 @@ elif app_mode == "Model Insights & Metrics":
         st.markdown("#### 🚛 Freight Regression Model")
         st.write("**Model Type**: Random Forest Regressor")
         st.write("**Target variable**: `Freight` (Continuous Value)")
-        st.write("**Primary Inputs**: `Quantity`, `Dollars` of vendor invoice")
+        st.write("**Primary Inputs**: `Dollars` of vendor invoice")
         st.write("**Goal**: Detect freight overcharges by predicting fair freight costs.")
         st.markdown('</div>', unsafe_allow_html=True)
         
