@@ -1,0 +1,14 @@
+# Database
+*.db
+data/inventory.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment
+venv/
+.env
