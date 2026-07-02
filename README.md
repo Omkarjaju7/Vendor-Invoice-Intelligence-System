@@ -62,6 +62,10 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+## Live Demo
+
+**[Vendor Invoice Intelligence System](https://vendor-invoice-intelligence-system-jevrnwb2uhtlokxdlyxypo.streamlit.app/)**
+
 ## Requirements
 
 - Python 3.8+
